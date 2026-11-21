@@ -8,7 +8,7 @@ import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from src.api.routes import agent, backtest, lending, pools
+from src.api.routes import agent, backtest, lending, pools, trading
 from src.storage.database import DatabaseManager
 from src.storage.repository import YieldRepository
 
@@ -16,13 +16,14 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("api_gateway")
 
 app = FastAPI(
-    title="Cross-Chain Stablecoin Yield Optimizer API",
+    title="Stavlos AI API (v1 yield optimizer + v2 risk-first trading agent)",
     description=(
         "REST API for tracking, risk-scoring and simulating cross-chain stablecoin yields, "
-        "and for preparing non-custodial USDC lending and CCTP rotation plans. "
-        "Only the user's wallet can sign; the server holds no keys."
+        "and for preparing non-custodial USDC lending and CCTP rotation plans (user-signed). "
+        "v2 adds a risk-first DEX trading agent: PAPER by default; a gated live path with a "
+        "server-side signer exists but is disarmed unless explicitly configured."
     ),
-    version="1.0.0",
+    version="2.0.0",
 )
 
 # Configure CORS for Next.js frontend
@@ -39,6 +40,7 @@ app.include_router(pools.router, prefix="/api/v1")
 app.include_router(backtest.router, prefix="/api/v1")
 app.include_router(agent.router, prefix="/api/v1")
 app.include_router(lending.router, prefix="/api/v1")
+app.include_router(trading.router, prefix="/api/v1")
 
 
 @app.get("/api/v1/health", tags=["system"])
@@ -55,7 +57,8 @@ def health_check() -> dict:
             "status": "healthy",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "environment": "production-simulation",
-            "execution_capability": "non-custodial (user-signed plans only)",
+            "execution_capability": "v1 lending: non-custodial (user-signed plans only); "
+                                    "v2 trading: PAPER by default, live execution gated and capped",
             "monitored_pools": pool_count,
             "historical_snapshots": snap_count,
             "latest_data_point": latest_ts,
@@ -79,5 +82,7 @@ def root_info() -> dict:
         "ranked_pools": "/api/v1/pools/ranked",
         "backtest_run": "/api/v1/backtest/run",
         "lending_markets": "/api/v1/lending/markets",
-        "disclaimer": "Funds move only when the user signs transactions in their own wallet.",
+        "trading_v2": "/api/v1/trading/status",
+        "disclaimer": ("v1 lending plans move funds only when the user signs in their own wallet. v2 trading runs in "
+                       "PAPER mode by default; live execution is a separate, gated and capped path."),
     }

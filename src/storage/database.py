@@ -158,7 +158,8 @@ class DatabaseManager:
 
         self._shared_memory_conn: sqlite3.Connection | None = None
         if self.db_path == ":memory:":
-            self._shared_memory_conn = sqlite3.connect(":memory:")
+            # check_same_thread=False: FastAPI runs sync endpoints in a threadpool (v2 API tests).
+            self._shared_memory_conn = sqlite3.connect(":memory:", check_same_thread=False)
             self._shared_memory_conn.row_factory = sqlite3.Row
 
     def initialize_schema(self) -> None:

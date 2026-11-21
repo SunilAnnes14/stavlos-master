@@ -167,6 +167,84 @@ def get_plan_status(plan_id: str) -> dict[str, Any]:
     return _plan_result(lending.get_plan, plan_id)
 
 
+# ─── v2 trading agent: read-only tools + proposal-only controls ───
+# There is no MCP tool that confirms a proposal, signs, submits, or arms live mode.
+# Proposals must be confirmed by the user in the dashboard or via the copilot confirm step.
+
+def _rt():
+    from src.runtime.service import get_runtime
+    return get_runtime()
+
+
+def _copilot_tools():
+    from src.copilot.actions import ActionStore
+    from src.copilot.tools import CopilotTools
+    rt = _rt()
+    return CopilotTools(rt, ActionStore(rt.loop.db))
+
+
+@mcp.tool()
+def trading_status() -> dict[str, Any]:
+    """v2 trading agent status: PAPER/LIVE mode, kill switch, venue, replay position."""
+    rt = _rt()
+    from src.execution.paper import PaperExecutor
+    return {"mode": "PAPER" if isinstance(rt.loop.executor, PaperExecutor) else "LIVE", "venue": rt.venue,
+            "switch": rt.loop.kill.state().model_dump(), "replay": rt.replay_position()}
+
+
+@mcp.tool()
+def trading_portfolio() -> dict[str, Any]:
+    """Positions and P&L (marked at executable exit quotes, net of fees)."""
+    t = _copilot_tools()
+    return {**t.get_pnl(), **t.get_positions()}
+
+
+@mcp.tool()
+def trading_opportunities() -> dict[str, Any]:
+    """Latest scan: regime and candidates with net-after-cost numbers."""
+    return _copilot_tools().list_opportunities()
+
+
+@mcp.tool()
+def list_trade_passports(status: str = "") -> dict[str, Any]:
+    """Recent Trade Passports (every candidate, including rejected ones)."""
+    return _copilot_tools().list_trades(status or None)
+
+
+@mcp.tool()
+def explain_trade(trade_id: str) -> dict[str, Any]:
+    """Why a trade was taken, rejected or closed, from its Trade Passport."""
+    return _copilot_tools().explain_trade(trade_id)
+
+
+@mcp.tool()
+def verify_trade_passport(trade_id: str) -> dict[str, Any]:
+    """Recompute a passport's sha256 evidence hash and event chain."""
+    return _rt().loop.passports.verify(trade_id.upper()).model_dump()
+
+
+@mcp.tool()
+def trading_scorecard() -> dict[str, Any]:
+    """Net P&L after costs, drawdown, win rate, rejections, counterfactual losses avoided / profit missed."""
+    return _copilot_tools().get_scorecard()
+
+
+@mcp.tool()
+def propose_trading_settings_change(changes: dict[str, Any], reason: str = "") -> dict[str, Any]:
+    """
+    PROPOSE (does not apply) a settings change: position_size_usdc, max_trades_per_hour, risk_appetite,
+    target_assets, stop_loss_pct, exit_mode. Validated against hard limits. The user must confirm it in
+    the dashboard. This tool cannot confirm.
+    """
+    return _copilot_tools().propose_settings_change(changes, reason, actor="mcp")
+
+
+@mcp.tool()
+def propose_trading_pause(reason: str = "requested via MCP") -> dict[str, Any]:
+    """PROPOSE pausing new trades (exits keep running). The user must confirm in the dashboard."""
+    return _copilot_tools().propose_pause(reason, actor="mcp")
+
+
 @mcp.resource("stavlos://chains/supported")
 def get_supported_chains() -> str:
     """Returns the monitored chains, security tiers, and executable lending routes."""

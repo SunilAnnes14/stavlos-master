@@ -92,6 +92,7 @@ class TradingLoop:
         self.history: deque[MarketSnapshot] = deque(maxlen=30)
         self.last_snapshot: MarketSnapshot | None = None
         self.tick_count = 0
+        self.last_opportunity_report = None
         self.alerts: list[AlertEvent] = []
         db_dispatch = DatabaseDispatcher(YieldRepository(db))  # v1 alerting reused
         self._sinks = [self.alerts.append, db_dispatch.dispatch] + list(alert_sinks or [])
@@ -179,6 +180,7 @@ class TradingLoop:
             self.counterfactuals.update(snap)
 
         report = self.engine.run(snap, list(self.history), settings.effective_position_usdc(), settings.target_assets)
+        self.last_opportunity_report = report
         if report.regime.policy.pause_new_entries and snap.quality.value == "UNRELIABLE":
             self._alert(AlertEvent(timestamp=self.clock.now(), pool_id="market", project="stavlos-data", symbol="*",
                                    chain="simulated" if not self.adapter.is_live else "HSK Chain",

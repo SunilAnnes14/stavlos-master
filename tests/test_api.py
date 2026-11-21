@@ -18,7 +18,9 @@ def test_health_check(client):
     data = response.json()
     assert data["status"] == "healthy"
     assert "monitored_pools" in data
-    assert data["execution_capability"] == "non-custodial (user-signed plans only)"
+    # v2 (documented in docs/decisions.md D-045): v1 lending stays user-signed; v2 trading is paper-by-default.
+    assert data["execution_capability"].startswith("v1 lending: non-custodial (user-signed plans only)")
+    assert "PAPER by default" in data["execution_capability"]
 
 
 def test_root_info(client):
