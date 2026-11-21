@@ -75,7 +75,7 @@ class ExecutionPlan(BaseModel):
     simulation: dict | None = None
     consent_notice: str = (
         "Nothing moves until you sign each step in your own wallet. "
-        "Stavlos and its AI agent never hold keys and cannot sign on your behalf."
+        "Stavlos and its AI agents never hold your keys and cannot sign on your behalf."
     )
 
     def current_step(self) -> PlanStep | None:

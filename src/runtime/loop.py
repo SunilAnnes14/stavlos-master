@@ -96,8 +96,8 @@ class TradingLoop:
         self.alerts: list[AlertEvent] = []
         db_dispatch = DatabaseDispatcher(YieldRepository(db))  # v1 alerting reused
         self._sinks = [self.alerts.append, db_dispatch.dispatch] + list(alert_sinks or [])
-        limits = self.settings().limits()
-        self.exits = ExitManager(db, self.executor, adapter, clock, slippage_bps=emergency_slippage_bps(limits))
+        self.exits = ExitManager(db, self.executor, adapter, clock,
+                                 slippage_bps=lambda: emergency_slippage_bps(self.settings().limits()))
         self.emergency = EmergencyGuardian(self.portfolio_store, self.exits, adapter, self.kill, self.settings, clock,
                                            alert=self._alert)
         self.portfolio = PortfolioService(self.portfolio_store, self._balances, self._value, self.executor.mode, base)

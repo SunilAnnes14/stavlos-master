@@ -7,7 +7,9 @@ This repository provides an institutional-grade **Model Context Protocol (MCP)**
 ## 🛡️ Core Safety Rule: Only Your Wallet Can Move Funds
 > **The AI agent analyzes the best performing chain and prepares the transfer, but funds move only when the user signs each transaction in their own wallet.**
 
-There is no execution tool and no server-side key. The agent (MCP or REST) returns an **execution plan** of unsigned transactions and a `signing_url` (`http://localhost:3000/?plan=<id>`). The dashboard opens the plan and the user signs each step in MetaMask/Rabby. The backend checks every reported tx hash on-chain (sender = plan wallet, same contract, same calldata, succeeded) before it unlocks the next step.
+> **v2 note:** this file documents the v1 lending/rotation MCP tools. The repo now also contains a v2 trading agent with a *gated, paper-by-default* execution path and an operator signer (see `README.md` and `docs/threat_model.md`). None of that is reachable from MCP: the v2 MCP tools are read-only plus proposals the user must confirm.
+
+For the v1 lending tools there is no execution tool and the user's key never leaves their wallet. The agent (MCP or REST) returns an **execution plan** of unsigned transactions and a `signing_url` (`http://localhost:3000/?plan=<id>`). The dashboard opens the plan and the user signs each step in MetaMask/Rabby. The backend checks every reported tx hash on-chain (sender = plan wallet, same contract, same calldata, succeeded) before it unlocks the next step.
 
 ## 💸 Rotation + Lending Flow (USDC only)
 1. *(optional)* Withdraw from the source-chain lending market

@@ -18,7 +18,7 @@ from __future__ import annotations
 import sqlite3
 import uuid
 from datetime import datetime, timedelta
-from typing import Literal
+from typing import Callable, Literal
 
 from pydantic import BaseModel
 
@@ -106,13 +106,17 @@ class ExitStore:
 
 class ExitManager:
     def __init__(self, db: DatabaseManager, executor: Executor, adapter: DexAdapter, clock: Clock,
-                 slippage_bps: float, max_attempts: int = 3, backoff_seconds: float = 15.0, max_polls: int = 2,
+                 slippage_bps: float | Callable[[], float], max_attempts: int = 3, backoff_seconds: float = 15.0, max_polls: int = 2,
                  deadline_seconds: float = 60.0):
         self.store = ExitStore(db)
         self.executor, self.adapter, self.clock = executor, adapter, clock
-        self.slippage_bps = slippage_bps
+        self._slippage = slippage_bps  # a callable reads the CURRENT settings on every exit
         self.max_attempts, self.backoff_seconds, self.max_polls = max_attempts, backoff_seconds, max_polls
         self.deadline_seconds = deadline_seconds
+
+    @property
+    def slippage_bps(self) -> float:
+        return float(self._slippage() if callable(self._slippage) else self._slippage)
 
     def request(self, position: Position, reason: str, quantity: float | None = None) -> ExitOrder:
         """Idempotent: returns the already-active exit for this position if there is one."""

@@ -1,3 +1,5 @@
+> **v2 update (Stavlos AI):** this write-up describes v1. v2 turns the project into a risk-first, explainable multi-agent DEX trading agent that runs in **paper mode by default** and has a separate **gated live execution path**. The "simulation-only / zero execution" statements below apply to v1 only. See `docs/v1_to_v2.md`.
+
 # Cross-Chain Stablecoin Yield Optimizer: Portfolio Case Study & Quantitative Write-Up
 
 ## Executive Summary
@@ -95,7 +97,7 @@ Modern Web3 libraries (e.g. Wagmi, Viem) wrap standard browser primitives and JS
 Honesty about system boundaries is what separates senior engineering from hype. The platform makes explicit architectural trade-offs:
 
 1. **Non-Custodial / Read-Only by Design (Stage A)**:
-   - The platform strictly separates **analysis from custody**. It reads balances via public RPCs and `eth_call` but contains **zero transaction construction, zero smart contract approvals (`ERC-20 approve`), and zero broadcast facilities**.
+   - *(v1 statement, superseded in v2.)* v1 strictly separated **analysis from custody**: it read balances via public RPCs and `eth_call` and only prepared unsigned plans for the user's own wallet. **v2 adds a gated, paper-by-default trading execution path with an operator signer**; see `docs/v1_to_v2.md` and `docs/threat_model.md`.
    - *Rationale*: Custody management, MEV protection, private key HSMs, and transaction signing introduce extreme attack surfaces and regulatory scrutiny. Providing institutional clarity before any capital is moved is the core mission. Stage B (deposit transaction construction) remains gated until smart contracts undergo formal audits.
 2. **Simplified Slippage & Constant Liquidity Depth**:
    - The backtester models capital hops assuming market depth can absorb portfolio reallocation at a fixed $0.05\%$ bridge fee without market impact.
@@ -122,4 +124,4 @@ Honesty about system boundaries is what separates senior engineering from hype. 
 
 ### For Fintech & Platform Engineering
 - **End-to-End Modern Software Craftsmanship**: Clean separation of concerns between headless analytical workers, SQLite time-series storage, FastAPI microservice, and a responsive Next.js 14 frontend.
-- **Production Mindset & Operational Clarity**: Explicit configuration management, comprehensive CLI interfaces (`--json`, `--simulate`, `--sync-history`), structured logging, and persistent non-execution safety guardrails.
+- **Production Mindset & Operational Clarity**: Explicit configuration management, comprehensive CLI interfaces (`--json`, `--simulate`, `--sync-history`), structured logging, and persistent safety guardrails (v2: paper-by-default execution, deterministic Risk Guardian, signer boundary).

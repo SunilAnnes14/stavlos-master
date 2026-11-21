@@ -81,7 +81,7 @@ export const WalletPortfolioSummary: React.FC<WalletPortfolioSummaryProps> = ({ 
         <ShieldCheck className="w-4 h-4 text-black shrink-0 mt-0.5 stroke-[2.5]" />
         <p>
           <span className="bg-black text-[#FFE600] px-1 py-0.2 mr-1">NON-CUSTODIAL SAFEGUARD</span>
-          Zero private key access. Cannot sign or execute transactions autonomously. All capital rotations require your explicit authorization.
+          This view never touches your keys and cannot sign for your wallet. V1 rotations require your explicit signature. (The separate v2 trading agent runs in PAPER mode by default.)
         </p>
       </div>
 

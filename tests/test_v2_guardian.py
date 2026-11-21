@@ -220,3 +220,12 @@ def test_mark_unavailable_makes_no_stop_decision():
     ev = r.run()
     assert kinds(ev) == ["MARK_UNAVAILABLE"] and r.p().status == "OPEN"
     assert any(a.trigger_type.value == "MARK_UNAVAILABLE" for a in r.alerts)
+
+
+def test_exit_slippage_follows_current_settings():
+    from src.runtime.loop import TradingLoop
+    r = Rig()
+    loop = TradingLoop(r.db, r.adapter, r.clock)
+    assert loop.exits.slippage_bps == 200  # balanced: 50 bps x 4
+    loop.settings_store.update({"risk_appetite": "conservative"}, actor="test")
+    assert loop.exits.slippage_bps == 120  # conservative: 30 bps x 4, picked up without restart

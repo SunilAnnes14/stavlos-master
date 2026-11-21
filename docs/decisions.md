@@ -54,3 +54,7 @@ Every non-obvious call made during the build, with its reason. "Advisor" means t
 | D-048 | 7 | MCP server extended with read-only trading tools plus `propose_*` tools; no confirm tool over MCP. | Same boundary as the copilot. |
 | D-049 | 7 | Shared in-memory SQLite connection opened with `check_same_thread=False`. | FastAPI threadpool in API tests; file DBs unaffected. |
 | D-050 | 7 | API runtime defaults to `STAVLOS_VENUE=replay`; each `POST /trading/tick` advances one replay step; `POST /trading/reset` only works in paper mode. | Judges can step through the story in the UI. |
+| D-051 | 8 | The demo CLI self-checks five story beats and exits 1 if any fails; CI runs it. | A demo that silently drifts is worse than none. |
+| D-052 | 8 | Advisor unavailable at checkpoints 5 and 6; self-critiques recorded. The final review found that exit slippage was frozen at startup: fixed to read live settings. | No credentials; the review still produced a fix. |
+| D-053 | 8 | Docs corrected for rule 9: README rewritten, architecture §7 added and v1 "zero execution" principles marked v1-only, portfolio write-up and MCP README annotated, dashboard banner, wallet panel and health text updated. | No document may contradict the code. |
+| D-054 | 8 | Kept the demo's only trade a *loss*. | Showcases the Guardian exit and honest reporting; judges are told up front. |

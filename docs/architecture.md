@@ -7,7 +7,7 @@ The **Cross-Chain Stablecoin Yield Optimizer** is an institutional-grade, simula
 
 ### Design Principles:
 1. **Separation of Concerns**: Ingestion, normalization, storage, risk modeling, backtesting, and presentation are strictly decoupled. No component directly queries across another's boundary.
-2. **Zero Execution Footprint by Architecture**: The system explicitly contains **no private key management, no Web3 transaction signing, and no broadcast mechanisms**. It is mathematically and architecturally incapable of moving live capital.
+2. **Zero Execution Footprint by Architecture** *(v1 only; superseded in v2, see §7)*: v1 contained no private key management, no server-side signing and no broadcast; it only prepared unsigned plans for the user's wallet.
 3. **Idempotency & Reconstructability**: Every risk score and backtest simulation is fully auditable and deterministic based on stored time-series snapshots and model weights.
 4. **Resilience & Failure Isolation**: External API outages or rate limits degrade gracefully via cached/stale data flagging rather than crashing downstream engines.
 
@@ -166,7 +166,7 @@ class PoolRiskScore(BaseModel):
    - Running the ingestion script multiple times within the same hour/day executes `INSERT OR IGNORE` or updates existing records without duplicating historical series.
 3. **Failure Isolation**:
    - External network or API errors are captured and logged with structured context. Downstream components (Scorer, API) operate seamlessly on the most recent valid snapshot rather than terminating.
-4. **Structural Non-Execution Constraint**:
+4. **Structural Non-Execution Constraint** *(v1 only; v2 replaces this with the signer boundary in §7.4)*:
    - The application does not import `web3.py`, `eth_account`, or private key management tooling. This structural limitation guarantees that no credentials can be leaked or leveraged for fund transfers.
 5. **Extensibility**:
    - Adding alternative yield providers (e.g. direct on-chain RPC calls, Morpho Blue GraphQL API) requires only a new adapter adhering to the `IngestionWorker` protocol.
@@ -183,3 +183,62 @@ class PoolRiskScore(BaseModel):
 | **HTTPX + Tenacity** | Resilient Networking | Modern async/sync HTTP client with connection pooling, retries, and exponential backoff. | Distributed queue worker (Celery + RabbitMQ / AWS SQS). |
 | **FastAPI** | REST API Layer | Asynchronous, auto-generating OpenAPI documentation, native Pydantic integration. | Internal gRPC gateway. |
 | **Next.js 14 (App Router) + Tailwind + Recharts** | Frontend Presentation | Server-side rendering (SSR), clean responsive UI, interactive financial time-series visualization. | Enterprise React/Next.js dashboard. |
+
+---
+
+## 7. v2: Stavlos AI risk-first trading agent
+
+### 7.1 Tick pipeline
+
+```mermaid
+flowchart LR
+    A[DexAdapter<br/>Simulated / Replay / HskSwap] -->|raw records| B[SnapshotBuilder<br/>validate · stale · outliers · quality]
+    B --> G[Emergency Guardian<br/>exits FIRST every tick]
+    B --> C[OpportunityEngine<br/>regime rules v1 · scanners · net-profit calculator]
+    C -->|screened candidates| D[Fact sheet<br/>numbers + sanitized ids only]
+    D --> E[Committee<br/>Scout/Quant + Bear → deterministic orchestrator]
+    E --> F[Risk Guardian<br/>deterministic · final veto · REDUCE loop]
+    F -->|approved| H[Pre-trade validator<br/>fresh quote · min-out · deadline]
+    H --> I{Executor}
+    I -->|default| J[PaperExecutor]
+    I -->|gated| K[ChainExecutor → TxGuard → Signer]
+    J & K --> L[Portfolio · fills]
+    E & F & H & I --> P[(Trade Passport<br/>hash-chained events)]
+    G --> P
+```
+
+| Module | Responsibility | Deterministic? |
+|---|---|---|
+| `src/blockchain` | `DexAdapter`, CPMM math, Simulated / Replay / HskSwap (placeholders) adapters, calldata encode/decode | yes |
+| `src/trading` | snapshots + validation, net-profit calculator, triangular / cross-pool / momentum scanners, regime table | yes |
+| `src/agents` | fact sheet, Scout and Bear agents (stub or LLM), output audits, fail-closed orchestrator | orchestrator yes; agents may be LLMs |
+| `src/settings` | four knobs + stop-loss / exit settings with hard limits, versioned store with audit | yes |
+| `src/risk` | Risk Guardian, pre-trade validator, kill switch | yes |
+| `src/guardian` | Emergency Guardian, idempotent exit state machine | yes |
+| `src/execution` | paper executor, chain executor, TxGuard, live gate, **signer boundary** | yes |
+| `src/portfolio` | positions, fills, paper ledger, mark-to-market, scorecard | yes |
+| `src/passport` | Trade Passport store, hash/verify, counterfactuals | yes |
+| `src/copilot` | chat over a fixed tool set, proposals, deterministic confirmation, audit | router yes; chat may be LLM |
+| `src/yield_fallback` | idle-USDC recommendation reusing the v1 `RiskScorer` | yes |
+| `src/runtime` | `TradingLoop` (one tick) and the process runtime used by the API and MCP | yes |
+| `src/advisor` | Fable dev-time advisor. **Never imported by runtime code** (tested) | n/a |
+
+### 7.2 Storage
+v2 state lives in `data/trading.db` (gitignored) and v1 data stays in `data/yields.db`. New tables: `kv_state`, `settings_audit`, `positions`, `fills`, `exit_orders` (partial unique index: one active exit per position), `paper_balances`, `passports`, `passport_events` (hash chain), `equity_curve`, `copilot_pending`, `copilot_audit`. v1 tables are also created there so v1 alert dispatchers can be reused.
+
+### 7.3 Decision authority (who can do what)
+
+| Actor | Can | Cannot |
+|---|---|---|
+| Scout / Bear (LLM or stub) | return a structured opinion | see raw feed text, touch keys, execute, override the Guardian |
+| Orchestrator | combine opinions; facts override agents | approve something the calculator marks ineligible |
+| Risk Guardian | REJECT, REDUCE, APPROVE new entries | approve a committee REJECT/WAIT |
+| Emergency Guardian | exit, pause trading, alert | open new positions |
+| Copilot | read; *propose* changes | confirm, sign, submit, change paper/live mode |
+| Operator (CLI) | arm/disarm live with the phrase + env | bypass hard limits |
+
+### 7.4 Signer boundary (replaces v1 NFR 4)
+`src/execution/signer.py` is the only module that reads a private key (`STAVLOS_LIVE_PRIVATE_KEY`, live mode only). It is imported only by `src/execution/chain.py`. AST tests fail the build if agents, copilot, API, MCP or advisor code imports the signer, the chain executor or the live gate. Before signing, `TxGuard` decodes the exact calldata and checks router, chainId, value=0, amountIn, amountOutMin>0, recipient=own wallet, path and deadline window.
+
+### 7.5 Still true from v1
+Ingestion, normalizer, storage, scoring, backtest, alerting, lending and the v1 API and dashboard are unchanged except for the documented items in `docs/decisions.md` (D-002, D-027, D-045, D-049) and the disclaimer text.

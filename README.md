@@ -1,160 +1,103 @@
-# Cross-Chain Stablecoin Yield Optimizer
+# Stavlos AI: risk-first, explainable multi-agent DeFi trading
 
-An institutional-grade, simulation-only DeFi yield analytics platform designed for quant, fintech, and data engineering portfolios. It tracks, normalizes, risk-adjusts, and simulates cross-chain stablecoin lending yields (USDC, USDT, DAI, USDS, USDe) across Aave, Compound, Morpho, Spark, and other major protocols.
+**Every trade has a thesis. Every thesis faces a challenge. Every execution has proof.**
+*Most trading bots tell you what they bought. Stavlos tells you why it didn't.*
 
-> **Architectural Constraint**: This system is strictly analytical, advisory, and non-custodial. Phase 7 Stage A provides **read-only multi-chain balance inspection** via standard EIP-1193 / JSON-RPC (`eth_call`). The system contains **zero private keys, zero signature requests, and zero transaction broadcast mechanisms**. It cannot sign transactions or move capital.
+Stavlos AI is an autonomous DEX trading agent built for the "AI Agent Trading" track (target DEX: HSKSwap on HSK Chain). Each tick it:
+1. monitors pools through a validated snapshot layer;
+2. finds triangular, cross-pool and momentum opportunities and costs them honestly (fees, price impact, gas, MEV buffer);
+3. has a **Scout/Quant** agent argue for each trade and a **Bear** agent argue against it;
+4. lets a **deterministic Risk Guardian** (not an LLM) veto or shrink the trade;
+5. executes in **paper mode by default**;
+6. has an **Emergency Guardian** watch every position for stop-loss;
+7. writes a verifiable **Trade Passport** for every candidate, including the rejected ones.
 
----
+A **copilot** chat shows positions and live P&L and adjusts position size, trade frequency, risk appetite and target assets. Every change goes through an explicit confirmation step.
 
-## System Architecture
-
-```
-d:/stavlos/
-├── docs/
-│   └── architecture.md            # Comprehensive architecture doc & Mermaid diagrams
-├── src/
-│   ├── config.py                  # Global application & threshold configuration
-│   ├── shared_schemas/
-│   │   └── models.py              # Pydantic boundary contracts (Pool, Snapshot, Audit)
-│   ├── ingestion/
-│   │   └── client.py              # DeFiLlama yields API client with retries & backoff
-│   ├── normalizer/
-│   │   └── validator.py           # Symbol validation, TVL filtering (>= $20M), deduplication
-│   ├── storage/
-│   │   ├── database.py            # SQLite connection manager with WAL & foreign keys
-│   │   └── repository.py          # Idempotent persistence layer for pools & snapshots
-│   ├── scoring/                   # Risk scoring engine (Phase 2)
-│   ├── backtest/                  # Historical strategy backtester (Phase 3)
-│   ├── alerting/                  # Advisory alerting service (Phase 5)
-│   ├── api/                       # FastAPI analytical gateway (Phase 4)
-│   └── cli/
-│       └── ingest.py              # Standalone, cron-ready ingestion entrypoint
-├── tests/
-│   ├── test_ingestion.py          # Network retry and client resilience tests
-│   ├── test_normalizer.py         # Filtering, validation, and deduplication tests
-│   └── test_storage.py            # Persistence, idempotency, and query tests
-├── requirements.txt               # Dependencies
-└── data/
-    └── yields.db                  # Local SQLite time-series store (created upon ingestion)
-```
+> ⚠️ **Status, honestly:** the end-to-end system runs in **PAPER mode** on a deterministic replay of **synthetic** pools. The HSKSwap adapter is a set of **placeholders**: no HSKSwap address, ABI or chain ID ships with this repo. A gated live path exists but has **not** been exercised against a real chain. Nothing here guarantees profit; the demo's only trade loses money, on purpose.
 
 ---
 
-## Quickstart
-
-### 1. Install Dependencies
+## One-command demo (no network, no API keys)
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt && python -m src.cli.demo --replay
 ```
+The demo configures the four knobs, scans, and debates. It **rejects** a trade that is +60 bps on raw prices but −$0.12 after costs, opens a paper position, survives a price drop through the stop-loss with a verified exit, shows Guardian vetoes of committee approvals, and prints the Passport hash verification and the scorecard. It exits non-zero if any story beat fails. Walkthrough: [docs/demo_guide.md](docs/demo_guide.md).
 
-### 2. Run Ingestion (Phase 1)
-Run the standalone cron-ready ingestion script:
+## Dashboard
 ```bash
-python -m src.cli.ingest
+python -m uvicorn src.api.main:app --port 8000          # backend (paper + replay by default)
+cd frontend && npm install && npm run dev                # http://localhost:3000/trading
 ```
+Screens: **Command Center** (tick, regime, decisions, Guardian events, alerts), **Committee & Passports** (cost waterfall, Scout vs Bear, every Guardian check, execution evidence, hash verify), **Portfolio** (executable marks, scorecard, counterfactuals, idle-USDC yield fallback), and a **Copilot** panel. Also a PAPER/LIVE badge and a kill switch (PAUSE = no new entries, exits continue; HALT = stop everything). The v1 yield dashboard is still at `/`.
 
-Custom options:
+## Safety model
+| Rule | How it is enforced |
+|---|---|
+| Paper is the default | `TradingSettings.mode="paper"`; the API runtime builds `PaperExecutor` unless every live gate passes |
+| Live is a separate, gated path | settings mode via `python -m src.cli.live_arm` + phrase, `STAVLOS_LIVE_ARMED`, `LIVE_MAX_TRADE_USDC` ≤ 100, fully configured HSKSwap adapter ([threat model](docs/threat_model.md)) |
+| LLMs never touch keys | the key is read only by `src/execution/signer.py`, imported only by the chain executor; AST tests forbid agents, copilot, API, MCP and advisor from importing it |
+| LLMs never override risk | the Risk Guardian is deterministic and runs after the committee; tested to veto a unanimous approval |
+| External text is untrusted | agents see a sanitized numeric fact sheet; outputs are Pydantic-validated, cross-checked against the calculator and scanned for injection; fail closed |
+| Every swap is protected | fresh quote, `min_amount_out`, deadline; live txs are decoded by `TxGuard` (router, chain, recipient, amount, path, deadline) before signing |
+| Exits are idempotent | one active exit per position (DB unique index), write-ahead, bounded retries, reconcile by balance on receipt timeout, verify receipt **and** balances |
+| Settings changes are confirmed | the copilot can only *propose*; you confirm with a button or `confirm <id>`; hard limits are in the model; everything is audited |
+| Honest metrics | the scorecard shows losses, rejections, failures, losses avoided **and** profit missed |
+
+A stop-loss is an **execution attempt at the next available price, not a guaranteed price**.
+
+## What is simulated vs real
+| Real (runs here) | Simulated / placeholder |
+|---|---|
+| Net-profit math, scanners, regime rules, Risk and Emergency Guardians, exit state machine | Market: synthetic replay pools (`data/replay/demo_scenario.json`) |
+| Paper ledger, receipt/balance verification, Passports + hash chain, scorecard | Fills: paper, at the fresh quote (no real slippage or latency) |
+| Committee orchestration; stub agents | LLM agents/copilot: real calls only with `ANTHROPIC_API_KEY` (tested with fakes only) |
+| TxGuard, live gate, chain executor (tested on a simulated chain) | HSKSwap: **all chain values are placeholders** in `.env.example` |
+| v1 yield data and scoring (DeFiLlama snapshot in `data/yields.db`) | Yield fallback is a recommendation only; no venue on HSK Chain |
+
+## Configure (optional)
+Copy `.env.example` to `.env`. For real LLM agents: `ANTHROPIC_API_KEY` (`AGENT_MODEL` defaults to `claude-sonnet-5-5`). For live trading, fill every `HSK_*` / `HSKSWAP_*` value **from official HSKSwap / HashKey Chain documentation**, set `HSKSWAP_ROUTER_ABI_PROFILE=uniswap_v2` *only* if you have verified the router matches, install `eth-account`, then follow the arming steps in [docs/threat_model.md](docs/threat_model.md).
+
+## Architecture
+```
+src/blockchain   DexAdapter, CPMM math, Simulated / Replay / HskSwap adapters, calldata
+src/trading      snapshots + validation, net-profit calculator, scanners, regime rules, engine
+src/agents       fact sheet, Scout + Bear agents (stub / Anthropic), fail-closed orchestrator
+src/settings     4 knobs + stop-loss with hard limits, audited store
+src/risk         Risk Guardian, pre-trade validator, kill switch
+src/guardian     Emergency Guardian, idempotent exit state machine
+src/execution    paper executor, chain executor, TxGuard, live gate, signer boundary
+src/portfolio    positions, paper ledger, mark-to-market, scorecard
+src/passport     Trade Passports, hash/verify, counterfactuals
+src/copilot      fixed tools, proposals, confirmation, audit
+src/runtime      TradingLoop (one tick) + process runtime
+src/advisor      dev-time Fable advisor (never used at runtime)
+```
+Details: [docs/architecture.md §7](docs/architecture.md). Decisions: [docs/decisions.md](docs/decisions.md). Audit: [docs/audit.md](docs/audit.md).
+
+## Tests
 ```bash
-python -m src.cli.ingest --min-tvl 25000000 --db-path data/yields.db --symbols USDC,USDT,DAI,USDS,USDE
+python -m pytest -q        # 199 tests: the 46 original v1 tests + 153 v2 unit, integration, safety and failure-injection tests
 ```
-
-### 3. Run Risk Scoring Engine (Phase 2)
-Evaluate risk-adjusted scores across the 5 penalty dimensions:
-```bash
-python -m src.cli.score
-```
-
-Custom options:
-```bash
-# Evaluate with Arbitrum as home chain and display top 15
-python -m src.cli.score --home-chain Arbitrum --limit 15
-
-# Output JSON format
-python -m src.cli.score --json
-```
-
-### 4. Run Backtesting Engine (Phase 3)
-Replay historical multi-month time-series and simulate capital allocation vs. static Aave USDC holding:
-```bash
-python -m src.cli.backtest --days 180 --rebalance-freq 7 --min-holding 7 --churn-penalty 0.75
-```
-
-Custom options:
-```bash
-# Sync multi-month daily history from DeFiLlama first
-python -m src.cli.backtest --sync-history --days 180
-
-# Save daily equity curve to CSV
-python -m src.cli.backtest --days 180 --save-csv data/equity_curve.csv
-
-# Output full simulation statistics as JSON
-python -m src.cli.backtest --json
-```
-
-### 5. Run Web Dashboard (Phase 4)
-Start the FastAPI backend and the Next.js App Router frontend:
-
-1. **Start the FastAPI Backend**:
-```bash
-python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000
-```
-
-2. **Start the Next.js Frontend**:
-```bash
-cd frontend
-npm run dev
-# Or run the optimized production bundle:
-npm start
-```
-Open [http://localhost:3000](http://localhost:3000) to view the live dashboard.
-
-### 6. Run Advisory Alerting Service (Phase 5)
-Monitor pools for sudden TVL contractions, APY spikes, and risk grade transitions:
-
-```bash
-# Run synthetic market shock simulation (Phase 5 Checkpoint verification):
-python -m src.cli.alert --simulate
-
-# Run live anomaly detection across stored active pools:
-python -m src.cli.alert --check
-
-# Run with custom Webhook and sensitivity thresholds:
-python -m src.cli.alert --check --webhook-url https://hooks.slack.com/... --tvl-drop 15 --apy-spike 5.0
-```
-
-### 7. Run Automated Tests
-Run the comprehensive 35-test suite covering ingestion, normalization, storage, scoring, backtesting, FastAPI endpoints, and alerting:
-```bash
-python -m pytest -v
-```
+Coverage: P&L/fee/impact math, a raw-profitable/net-negative fixture, every Guardian limit and the REDUCE loop, stop-loss thresholds, gaps, partial fills, failed sells, retry bounds, duplicate exits, receipt timeouts, pause/halt, malformed/contradictory/unavailable agents, prompt injection, TxGuard tampering, the live gate, static signer-boundary checks, full replay lifecycle, passport tamper detection, copilot confirmation and audit, and v1 CLI regression.
 
 ---
 
-## Phase Status & Checkpoints
+## What changed from v1 to v2
+**v1** (tag `v1-yield-optimizer`) was a stablecoin yield analytics platform: DeFiLlama ingestion, a 5-factor risk scorer, a backtester, alerting, a FastAPI + Next.js dashboard, and an MCP server that prepared **unsigned** lending/CCTP plans for the user's own wallet. It had no server-side key.
 
-- [x] **Phase 0 — Scope & Architecture**: Written architecture document (`docs/architecture.md`), Mermaid sequence & component diagrams, modular repository scaffolding.
-- [x] **Phase 1 — Data Ingestion Layer**: Resilient DeFiLlama client with retries, Pydantic normalizer with $\ge \$20\text{M}$ TVL and stablecoin filtering, idempotent SQLite time-series storage, CLI runner, and 11 unit tests.
-- [x] **Phase 2 — Risk Scoring Model**: Pure stateless scoring engine penalizing low TVL, short protocol age, 30d APY volatility, chain risk tiers, and bridge friction; deterministic plain-English explanations; CLI table generator; 18 unit tests.
-- [x] **Phase 3 — Backtesting Engine**: Replays historical yields; models gas friction, bridge fees, minimum lockup, and churn hurdles; outputs side-by-side performance reports, trade logs, and ASCII equity curves; 23 unit tests.
-- [x] **Phase 4 — Dashboard (Next.js)**: Full-stack institutional dashboard; FastAPI analytical gateway; sortable ranked pool table with quantitative audit drawers; Recharts historical APY trends; interactive 180d backtest visualizer; persistent non-execution disclaimer banner.
-- [x] **Phase 5 — Alerting**: Automated monitoring service detecting TVL contractions ($\le -15\%$), APY surges ($\ge +5\%$), and risk grade drops; multi-channel dispatchers (Console, SQLite DB, Webhook); synthetic market shock test suite with 35 passing tests.
-- [x] **Phase 6 — Portfolio Positioning**: Comprehensive one-page engineering and quantitative portfolio write-up documenting technical demonstrations, real-world limitations, and career positioning ([`docs/portfolio_writeup.md`](file:///d:/stavlos/docs/portfolio_writeup.md)).
-- [x] **Phase 7 — Read-Only Multi-Chain Wallet Integration (Stage A)**: Non-custodial Web3 connector reading live stablecoin balances (`USDC`, `USDT`, `DAI`, `USDS`, `USDe`) across Ethereum, Arbitrum, Optimism, Base, and Sepolia via Viem JSON-RPC `eth_call`. Automatically cross-references idle wallet balances against Phase 2 risk-adjusted pools, computing real-time APY pickup while enforcing zero fund movement or private key access.
+**v2** adds the trading agent described above. It **reuses** v1 storage (`DatabaseManager`), alerting (`AlertEvent` + dispatchers), the `RiskScorer` (idle-USDC yield fallback), the MCP server and API (extended) and the dashboard design system.
 
----
+**Safety posture change:** v1 claimed zero signing capability. v2 contains a **gated, paper-first execution path with an LLM-free signer boundary**. A server-side key is used only in armed live mode, only by `src/execution/signer.py`, and only after deterministic checks and TxGuard. v1 lending flows still require your own wallet signature.
 
-## Portfolio Case Study & Technical Highlights
+**Running v1 features:** `python -m src.cli.ingest | score | backtest | alert` work as before, and the v1 dashboard is at `/`. To get the exact original code: `git checkout v1-yield-optimizer`. Full details: [docs/v1_to_v2.md](docs/v1_to_v2.md).
 
-For full details, read the comprehensive case study in [`docs/portfolio_writeup.md`](file:///d:/stavlos/docs/portfolio_writeup.md).
-
-### 1. What This Demonstrates Technically
-- **Production Data Engineering**: Resilient HTTP client with jittered exponential backoff via `tenacity`, strict schema validation via Pydantic v2, and an idempotent WAL-mode SQLite database storing thousands of daily yield observations.
-- **Quantitative Risk Modeling**: A 5-factor penalty engine decomposing nominal APYs by liquidity depth, protocol age, 30d APY volatility drag, settlement security tiers, and bridge friction, producing deterministic plain-English explanations.
-- **Empirical Backtesting Rigor**: 180-day historical simulation modeling fixed gas costs, bridge slippage, 7-day lockups, and a +0.75% churn hurdle. Validated that active rotation generated **+0.53% net alpha** over the static Aave USDC benchmark across 3 hops with $70 total fees.
-- **Full-Stack Architecture**: Stateless analytical engine, FastAPI microservice, and a responsive Next.js 14 App Router dashboard with interactive Recharts visualizations and automated advisory alerts.
-
-### 2. Real-World Limitations & Engineering Trade-Offs
-- **Simulation-Only by Design**: Contains no private keys or transaction signing mechanisms, isolating analytical modeling from custody risk.
-- **Constant Slippage Assumption**: Backtest assumes $0.05\%$ fixed bridge slippage without dynamic liquidity impact.
-- **Daily Resolution**: Macro daily snapshots capture long-term trends but do not capture intraday flash-loan or oracle exploits.
-
+## Honest limitations
+- No real HSKSwap integration yet (placeholders); live path untested on a real chain.
+- Synthetic replay data; paper fills ignore real slippage and latency; our trades don't move the replayed market.
+- Constant-product (Uniswap-V2-style) math only; no concentrated liquidity; fixed trade size (no optimal sizing).
+- Momentum is a simple, long-only heuristic. "Regime-aware" means a fixed rule table, not learning.
+- No private mempool / MEV protection beyond buffers and min-out; MEV costs are estimates.
+- API has no authentication: localhost only.
+- Passport tamper evidence is local; no on-chain anchoring.
+- Fable advisor checkpoints ran without credentials ("advisor unavailable"); self-reviews are recorded in `docs/advisor/`.
