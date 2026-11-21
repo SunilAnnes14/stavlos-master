@@ -21,7 +21,7 @@ import httpx
 from eth_abi import decode, encode
 
 from src.blockchain.adapter import DexAdapter, NotConfiguredError, QuoteError, RpcError
-from src.blockchain.calldata import SUPPORTED_PROFILES, encode_get_amounts_out, selector
+from src.blockchain.calldata import SUPPORTED_PROFILES, encode_get_amounts_out, encode_swap, selector
 from src.blockchain.models import Quote, Route, SwapReceipt, SwapRequest, SwapSimulation
 
 TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -197,6 +197,18 @@ class HskSwapAdapter(DexAdapter):
         if q.amount_out < request.min_amount_out:
             return SwapSimulation(ok=False, quote=q, reason="output below min_amount_out")
         return SwapSimulation(ok=True, quote=q)
+
+    def build_swap_tx(self, request: SwapRequest, wallet: str, gas_price_gwei: float) -> dict[str, Any]:
+        """Unsigned swap tx for the (operator-verified) uniswap_v2 router profile. TxGuard checks it before signing."""
+        self._require()
+        path = [self._addr(request.route.token_in)] + [self._addr(h.token_out) for h in request.route.hops]
+        data = encode_swap(self.to_units(request.route.token_in, request.amount_in),
+                           self.to_units(request.route.token_out, request.min_amount_out),
+                           path, wallet, int(request.deadline.timestamp()))
+        nonce = int(self.rpc("eth_getTransactionCount", [wallet, "pending"]), 16)
+        return {"to": self.config.router, "data": data, "value": 0, "chainId": self.config.chain_id, "nonce": nonce,
+                "gas": self.config.gas_units_per_hop * len(request.route.hops) + 50_000,
+                "gasPrice": int(gas_price_gwei * 1e9)}
 
     def submit_swap(self, request: SwapRequest, signed_tx: Any = None) -> str:
         self._require()

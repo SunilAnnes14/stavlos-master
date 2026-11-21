@@ -64,6 +64,7 @@ class RiskContext(BaseModel):
     start_of_day_equity_usdc: float
     pnl_today_usdc: float                    # realized + unrealized since start of day
     open_positions: int
+    open_assets: list[str] = Field(default_factory=list)   # assets with an active directional position
     trades_last_hour: int
     balance_token_in: float
     allowance_token_in: float | None = None  # None in paper mode (no approvals needed)
@@ -179,6 +180,9 @@ class RiskGuardian:
         if opp.directional:
             add("max_concurrent", ctx.open_positions < L.max_concurrent_positions,
                 f"{ctx.open_positions} open positions", ctx.open_positions, L.max_concurrent_positions)
+            dup = opp.target_asset in ctx.open_assets
+            add("one_position_per_asset", not dup,
+                f"already holding an open {opp.target_asset} position (no stacking)" if dup else "no existing position in asset")
 
         max_loss = ctx.start_of_day_equity_usdc * L.max_daily_loss_pct / 100
         add("daily_loss_limit", ctx.pnl_today_usdc > -max_loss, f"P&L today ${ctx.pnl_today_usdc:+.2f}",

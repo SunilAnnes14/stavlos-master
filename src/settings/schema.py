@@ -27,6 +27,11 @@ def asset_allowlist() -> list[str]:
     return [a.strip().upper() for a in os.getenv("STAVLOS_ASSET_ALLOWLIST", "HSK,WETH,USDT").split(",") if a.strip()]
 
 
+def dex_allowlist() -> list[str]:
+    # "sim" = simulated/replay pools; "hskswap" = the live adapter. Router addresses live in .env.
+    return [a.strip() for a in os.getenv("STAVLOS_DEX_ALLOWLIST", "sim,hskswap").split(",") if a.strip()]
+
+
 def exit_asset_allowlist() -> list[str]:
     # USDT only if explicitly configured as an exit asset.
     return [a.strip().upper() for a in os.getenv("STAVLOS_EXIT_ASSETS", "USDC").split(",") if a.strip()]

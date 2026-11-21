@@ -1,0 +1,443 @@
+{
+ "name": "stavlos-demo-v1",
+ "description": "Synthetic, deterministic replay for the Stavlos AI demo. Not real HSKSwap data.",
+ "ticks": [
+  {
+   "t": "2026-03-02T14:00:00+00:00",
+   "block": 1000,
+   "note": "calm market: no opportunity clears costs (a normal outcome)",
+   "pools": [
+    {
+     "pool_id": "sim-usdc-hsk-30",
+     "dex": "sim",
+     "token0": "USDC",
+     "token1": "HSK",
+     "reserve0": 50000.0,
+     "reserve1": 100000.0,
+     "fee_bps": 30
+    },
+    {
+     "pool_id": "sim-usdc-hsk-05",
+     "dex": "sim",
+     "token0": "USDC",
+     "token1": "HSK",
+     "reserve0": 20000.0,
+     "reserve1": 40000.0,
+     "fee_bps": 5
+    },
+    {
+     "pool_id": "sim-hsk-weth-30",
+     "dex": "sim",
+     "token0": "HSK",
+     "token1": "WETH",
+     "reserve0": 100000.0,
+     "reserve1": 25.0,
+     "fee_bps": 30
+    },
+    {
+     "pool_id": "sim-weth-usdc-30",
+     "dex": "sim",
+     "token0": "WETH",
+     "token1": "USDC",
+     "reserve0": 25.0,
+     "reserve1": 50000.0,
+     "fee_bps": 30
+    }
+   ]
+  },
+  {
+   "t": "2026-03-02T14:00:15+00:00",
+   "block": 1001,
+   "note": "WETH trades rich in one pool: +0.6% on raw prices, negative after fees: REJECT expected",
+   "pools": [
+    {
+     "pool_id": "sim-usdc-hsk-30",
+     "dex": "sim",
+     "token0": "USDC",
+     "token1": "HSK",
+     "reserve0": 50000.0,
+     "reserve1": 99009.90099,
+     "fee_bps": 30
+    },
+    {
+     "pool_id": "sim-usdc-hsk-05",
+     "dex": "sim",
+     "token0": "USDC",
+     "token1": "HSK",
+     "reserve0": 20000.0,
+     "reserve1": 39603.960396,
+     "fee_bps": 5
+    },
+    {
+     "pool_id": "sim-hsk-weth-30",
+     "dex": "sim",
+     "token0": "HSK",
+     "token1": "WETH",
+     "reserve0": 100000.0,
+     "reserve1": 25.25,
+     "fee_bps": 30
+    },
+    {
+     "pool_id": "sim-weth-usdc-30",
+     "dex": "sim",
+     "token0": "WETH",
+     "token1": "USDC",
+     "reserve0": 25.0,
+     "reserve1": 50300.0,
+     "fee_bps": 30
+    }
+   ]
+  },
+  {
+   "t": "2026-03-02T14:00:30+00:00",
+   "block": 1002,
+   "note": "market consistent again",
+   "pools": [
+    {
+     "pool_id": "sim-usdc-hsk-30",
+     "dex": "sim",
+     "token0": "USDC",
+     "token1": "HSK",
+     "reserve0": 50000.0,
+     "reserve1": 98039.215686,
+     "fee_bps": 30
+    },
+    {
+     "pool_id": "sim-usdc-hsk-05",
+     "dex": "sim",
+     "token0": "USDC",
+     "token1": "HSK",
+     "reserve0": 20000.0,
+     "reserve1": 39215.686275,
+     "fee_bps": 5
+    },
+    {
+     "pool_id": "sim-hsk-weth-30",
+     "dex": "sim",
+     "token0": "HSK",
+     "token1": "WETH",
+     "reserve0": 100000.0,
+     "reserve1": 25.5,
+     "fee_bps": 30
+    },
+    {
+     "pool_id": "sim-weth-usdc-30",
+     "dex": "sim",
+     "token0": "WETH",
+     "token1": "USDC",
+     "reserve0": 25.0,
+     "reserve1": 50000.0,
+     "fee_bps": 30
+    }
+   ]
+  },
+  {
+   "t": "2026-03-02T14:00:45+00:00",
+   "block": 1003,
+   "note": "HSK uptrend continues",
+   "pools": [
+    {
+     "pool_id": "sim-usdc-hsk-30",
+     "dex": "sim",
+     "token0": "USDC",
+     "token1": "HSK",
+     "reserve0": 50000.0,
+     "reserve1": 96153.846154,
+     "fee_bps": 30
+    },
+    {
+     "pool_id": "sim-usdc-hsk-05",
+     "dex": "sim",
+     "token0": "USDC",
+     "token1": "HSK",
+     "reserve0": 20000.0,
+     "reserve1": 38461.538462,
+     "fee_bps": 5
+    },
+    {
+     "pool_id": "sim-hsk-weth-30",
+     "dex": "sim",
+     "token0": "HSK",
+     "token1": "WETH",
+     "reserve0": 100000.0,
+     "reserve1": 26.0,
+     "fee_bps": 30
+    },
+    {
+     "pool_id": "sim-weth-usdc-30",
+     "dex": "sim",
+     "token0": "WETH",
+     "token1": "USDC",
+     "reserve0": 25.0,
+     "reserve1": 50000.0,
+     "fee_bps": 30
+    }
+   ]
+  },
+  {
+   "t": "2026-03-02T14:01:00+00:00",
+   "block": 1004,
+   "note": "trend regime: momentum candidate on HSK: APPROVE + paper entry expected",
+   "pools": [
+    {
+     "pool_id": "sim-usdc-hsk-30",
+     "dex": "sim",
+     "token0": "USDC",
+     "token1": "HSK",
+     "reserve0": 50000.0,
+     "reserve1": 94339.622642,
+     "fee_bps": 30
+    },
+    {
+     "pool_id": "sim-usdc-hsk-05",
+     "dex": "sim",
+     "token0": "USDC",
+     "token1": "HSK",
+     "reserve0": 20000.0,
+     "reserve1": 37735.849057,
+     "fee_bps": 5
+    },
+    {
+     "pool_id": "sim-hsk-weth-30",
+     "dex": "sim",
+     "token0": "HSK",
+     "token1": "WETH",
+     "reserve0": 100000.0,
+     "reserve1": 26.5,
+     "fee_bps": 30
+    },
+    {
+     "pool_id": "sim-weth-usdc-30",
+     "dex": "sim",
+     "token0": "WETH",
+     "token1": "USDC",
+     "reserve0": 25.0,
+     "reserve1": 50000.0,
+     "fee_bps": 30
+    }
+   ]
+  },
+  {
+   "t": "2026-03-02T14:01:15+00:00",
+   "block": 1005,
+   "note": "HSK pulls back",
+   "pools": [
+    {
+     "pool_id": "sim-usdc-hsk-30",
+     "dex": "sim",
+     "token0": "USDC",
+     "token1": "HSK",
+     "reserve0": 50000.0,
+     "reserve1": 97087.378641,
+     "fee_bps": 30
+    },
+    {
+     "pool_id": "sim-usdc-hsk-05",
+     "dex": "sim",
+     "token0": "USDC",
+     "token1": "HSK",
+     "reserve0": 20000.0,
+     "reserve1": 38834.951456,
+     "fee_bps": 5
+    },
+    {
+     "pool_id": "sim-hsk-weth-30",
+     "dex": "sim",
+     "token0": "HSK",
+     "token1": "WETH",
+     "reserve0": 100000.0,
+     "reserve1": 25.75,
+     "fee_bps": 30
+    },
+    {
+     "pool_id": "sim-weth-usdc-30",
+     "dex": "sim",
+     "token0": "WETH",
+     "token1": "USDC",
+     "reserve0": 25.0,
+     "reserve1": 50000.0,
+     "fee_bps": 30
+    }
+   ]
+  },
+  {
+   "t": "2026-03-02T14:01:30+00:00",
+   "block": 1006,
+   "note": "HSK drops: position loss > 10%: Guardian WARN expected",
+   "pools": [
+    {
+     "pool_id": "sim-usdc-hsk-30",
+     "dex": "sim",
+     "token0": "USDC",
+     "token1": "HSK",
+     "reserve0": 50000.0,
+     "reserve1": 106382.978723,
+     "fee_bps": 30
+    },
+    {
+     "pool_id": "sim-usdc-hsk-05",
+     "dex": "sim",
+     "token0": "USDC",
+     "token1": "HSK",
+     "reserve0": 20000.0,
+     "reserve1": 42553.191489,
+     "fee_bps": 5
+    },
+    {
+     "pool_id": "sim-hsk-weth-30",
+     "dex": "sim",
+     "token0": "HSK",
+     "token1": "WETH",
+     "reserve0": 100000.0,
+     "reserve1": 23.5,
+     "fee_bps": 30
+    },
+    {
+     "pool_id": "sim-weth-usdc-30",
+     "dex": "sim",
+     "token0": "WETH",
+     "token1": "USDC",
+     "reserve0": 25.0,
+     "reserve1": 50000.0,
+     "fee_bps": 30
+    }
+   ]
+  },
+  {
+   "t": "2026-03-02T14:01:45+00:00",
+   "block": 1007,
+   "note": "HSK drops further: loss > 15% stop: Emergency Guardian exit expected",
+   "pools": [
+    {
+     "pool_id": "sim-usdc-hsk-30",
+     "dex": "sim",
+     "token0": "USDC",
+     "token1": "HSK",
+     "reserve0": 50000.0,
+     "reserve1": 113636.363636,
+     "fee_bps": 30
+    },
+    {
+     "pool_id": "sim-usdc-hsk-05",
+     "dex": "sim",
+     "token0": "USDC",
+     "token1": "HSK",
+     "reserve0": 20000.0,
+     "reserve1": 45454.545455,
+     "fee_bps": 5
+    },
+    {
+     "pool_id": "sim-hsk-weth-30",
+     "dex": "sim",
+     "token0": "HSK",
+     "token1": "WETH",
+     "reserve0": 100000.0,
+     "reserve1": 22.0,
+     "fee_bps": 30
+    },
+    {
+     "pool_id": "sim-weth-usdc-30",
+     "dex": "sim",
+     "token0": "WETH",
+     "token1": "USDC",
+     "reserve0": 25.0,
+     "reserve1": 50000.0,
+     "fee_bps": 30
+    }
+   ]
+  },
+  {
+   "t": "2026-03-02T14:02:00+00:00",
+   "block": 1008,
+   "note": "genuine triangular edge appears, but the daily-loss limit is hit: Guardian VETO expected",
+   "pools": [
+    {
+     "pool_id": "sim-usdc-hsk-30",
+     "dex": "sim",
+     "token0": "USDC",
+     "token1": "HSK",
+     "reserve0": 50000.0,
+     "reserve1": 111111.111111,
+     "fee_bps": 30
+    },
+    {
+     "pool_id": "sim-usdc-hsk-05",
+     "dex": "sim",
+     "token0": "USDC",
+     "token1": "HSK",
+     "reserve0": 20000.0,
+     "reserve1": 44444.444444,
+     "fee_bps": 5
+    },
+    {
+     "pool_id": "sim-hsk-weth-30",
+     "dex": "sim",
+     "token0": "HSK",
+     "token1": "WETH",
+     "reserve0": 100000.0,
+     "reserve1": 22.5,
+     "fee_bps": 30
+    },
+    {
+     "pool_id": "sim-weth-usdc-30",
+     "dex": "sim",
+     "token0": "WETH",
+     "token1": "USDC",
+     "reserve0": 25.0,
+     "reserve1": 51000.0,
+     "fee_bps": 30
+    }
+   ]
+  },
+  {
+   "t": "2026-03-02T14:02:15+00:00",
+   "block": 1009,
+   "note": "RPC outage: data UNRELIABLE: no new entries",
+   "pools": [],
+   "rpc_error": true
+  },
+  {
+   "t": "2026-03-02T14:02:30+00:00",
+   "block": 1010,
+   "note": "data recovers; quiet market",
+   "pools": [
+    {
+     "pool_id": "sim-usdc-hsk-30",
+     "dex": "sim",
+     "token0": "USDC",
+     "token1": "HSK",
+     "reserve0": 50000.0,
+     "reserve1": 110619.469027,
+     "fee_bps": 30
+    },
+    {
+     "pool_id": "sim-usdc-hsk-05",
+     "dex": "sim",
+     "token0": "USDC",
+     "token1": "HSK",
+     "reserve0": 20000.0,
+     "reserve1": 44247.787611,
+     "fee_bps": 5
+    },
+    {
+     "pool_id": "sim-hsk-weth-30",
+     "dex": "sim",
+     "token0": "HSK",
+     "token1": "WETH",
+     "reserve0": 100000.0,
+     "reserve1": 22.6,
+     "fee_bps": 30
+    },
+    {
+     "pool_id": "sim-weth-usdc-30",
+     "dex": "sim",
+     "token0": "WETH",
+     "token1": "USDC",
+     "reserve0": 25.0,
+     "reserve1": 50000.0,
+     "fee_bps": 30
+    }
+   ]
+  }
+ ]
+}

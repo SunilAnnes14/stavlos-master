@@ -48,6 +48,18 @@ def verify_fill(receipt: SwapReceipt, request: SwapRequest, before_in: float, be
     if receipt.client_order_id and receipt.client_order_id != request.client_order_id:
         ok = False
         notes.append("receipt client_order_id mismatch")
+    if request.route.token_in == request.route.token_out:
+        # Cyclic route (e.g. USDC -> HSK -> WETH -> USDC): one balance, net delta must match.
+        delta, expected = after_out - before_out, receipt.amount_out - receipt.amount_in
+        if abs(delta - expected) > tol * max(1.0, receipt.amount_in):
+            ok = False
+            notes.append(f"balance delta {delta:.8f} != receipt net {expected:.8f}")
+        if receipt.amount_out < request.min_amount_out * (receipt.amount_in / request.amount_in) - tol:
+            ok = False
+            notes.append("amount_out below min_amount_out")
+        if ok:
+            notes.append("receipt success; net balance delta matches receipt")
+        return ok, notes
     spent, got = before_in - after_in, after_out - before_out
     if abs(spent - receipt.amount_in) > tol * max(1.0, receipt.amount_in):
         ok = False
