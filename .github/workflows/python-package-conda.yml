@@ -20,3 +20,7 @@ jobs:
         env:
           LLM_MODE: stub
         run: python -m pytest -q
+      - name: Replay demo (no network, no keys)
+        env:
+          LLM_MODE: stub
+        run: python -m src.cli.demo --replay --db-path /tmp/stavlos-demo.db

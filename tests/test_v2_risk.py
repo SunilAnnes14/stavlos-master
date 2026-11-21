@@ -3,7 +3,6 @@ from datetime import timedelta
 
 import pytest
 
-from src.blockchain.clock import ManualClock
 from src.risk.guardian import AllowLists, RiskContext, RiskGuardian
 from src.risk.pretrade import PreTradeValidator
 from src.settings.schema import TradingSettings

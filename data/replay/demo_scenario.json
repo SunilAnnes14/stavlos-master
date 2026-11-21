@@ -134,7 +134,7 @@
   {
    "t": "2026-03-02T14:00:45+00:00",
    "block": 1003,
-   "note": "HSK uptrend continues",
+   "note": "HSK up 4% over 3 ticks: TREND regime, momentum candidate: APPROVE + paper entry expected",
    "pools": [
     {
      "pool_id": "sim-usdc-hsk-30",
@@ -177,7 +177,7 @@
   {
    "t": "2026-03-02T14:01:00+00:00",
    "block": 1004,
-   "note": "trend regime: momentum candidate on HSK: APPROVE + paper entry expected",
+   "note": "trend continues; momentum fires again: Guardian must block stacking a 2nd HSK position",
    "pools": [
     {
      "pool_id": "sim-usdc-hsk-30",

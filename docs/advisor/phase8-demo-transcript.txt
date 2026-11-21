@@ -1,0 +1,143 @@
+
+════════════════════════════════════════════════════════════════════════════════════════════
+  STAVLOS AI · Every trade has a thesis. Every thesis faces a challenge. Every execution has proof.
+════════════════════════════════════════════════════════════════════════════════════════════
+  Mode: PAPER (simulated fills, no keys, nothing broadcast)  ·  Venue: deterministic replay of SYNTHETIC pools
+  Agents: stub mode  ·  DB: C:\Users\Admin\AppData\Local\Temp\stavlos_demo_9b18mnr2\trading.db
+
+════════════════════════════════════════════════════════════════════════════════════════════
+  1 · CONFIGURE  (the four track knobs, validated against hard limits)
+════════════════════════════════════════════════════════════════════════════════════════════
+  size $20.0 · 12 trades/h · risk balanced · assets HSK, WETH · stop-loss 15.0% (warn 10.0%, escalate 20.0%)
+  limits: max position $20.0 · daily loss 3.0% · 3 concurrent · max slippage 50.0 bps
+  attempt to set stop-loss 50% → refused: Value error, stop_loss_pct=50.0 outside hard limits [5.0, 20.0]
+
+════════════════════════════════════════════════════════════════════════════════════════════
+  2-6 · DISCOVER → DEBATE → DECIDE → EXECUTE → MONITOR  (tick by tick)
+════════════════════════════════════════════════════════════════════════════════════════════
+
+  ── tick  1 · OK         · RANGE           │ calm market: no opportunity clears costs (a normal outcome)
+     scan: RANGE: scanned 6 candidates; 0 positive on raw prices; 0 eligible after all costs; 0 sent to committee
+     portfolio: equity $100.0000 · today $+0.0000 · open 0 · switch RUNNING
+
+  ── tick  2 · OK         · RANGE           │ WETH trades rich in one pool: +0.6% on raw prices, negative after fees: REJECT expected
+     scan: RANGE: scanned 6 candidates; 3 positive on raw prices; 0 eligible after all costs; 2 sent to committee
+     T-00001 triangular USDC → HSK → WETH → USDC
+        raw +60.0 bps ($+0.1200) − impact $0.0361 − fees $0.1302 − gas $0.0600 − other $0.0100 = NET $-0.1163
+        Scout (REJECT 0.90): USDC → HSK → WETH → USDC shows +60.0 bps on raw prices, but after $0.1302 fees, $0.0361 impact, $0.0600 gas and $0.0100 other costs the net is $-0.116
+        Bear  (REJECT 0.90): Net after costs is $-0.1163: the raw edge is consumed by costs; Fees + gas consume 159% of the raw edge
+        committee REJECT → Risk Guardian REJECT → REJECTED
+        why: Committee REJECT: Calculator: not eligible after costs → REJECT (facts override agents). Calculator: net $-0.1163 below minimum $0.05; net -58.1 bps below minimum 10.0 bps; positive on raw prices, neg
+     T-00002 triangular USDC → HSK → WETH → USDC
+        raw +60.0 bps ($+0.1200) − impact $0.0240 − fees $0.1802 − gas $0.0600 − other $0.0100 = NET $-0.1542
+        Scout (REJECT 0.90): USDC → HSK → WETH → USDC shows +60.0 bps on raw prices, but after $0.1802 fees, $0.0240 impact, $0.0600 gas and $0.0100 other costs the net is $-0.154
+        Bear  (REJECT 0.90): Net after costs is $-0.1542: the raw edge is consumed by costs; Fees + gas consume 200% of the raw edge
+        committee REJECT → Risk Guardian REJECT → REJECTED
+        why: Committee REJECT: Calculator: not eligible after costs → REJECT (facts override agents). Calculator: net $-0.1542 below minimum $0.05; net -77.1 bps below minimum 10.0 bps; positive on raw prices, neg
+     portfolio: equity $100.0000 · today $+0.0000 · open 0 · switch RUNNING
+
+  ── tick  3 · OK         · RANGE           │ market consistent again
+     scan: RANGE: scanned 6 candidates; 3 positive on raw prices; 0 eligible after all costs; 0 sent to committee
+     portfolio: equity $100.0000 · today $+0.0000 · open 0 · switch RUNNING
+
+  ── tick  4 · OK         · TREND           │ HSK up 4% over 3 ticks: TREND regime, momentum candidate: APPROVE + paper entry expected
+     scan: TREND: scanned 7 candidates; 4 positive on raw prices; 1 eligible after all costs; 1 sent to committee
+     T-00003 momentum USDC → HSK
+        raw +200.0 bps ($+0.4000) − impact $0.0163 − fees $0.1220 − gas $0.0400 − other $0.0200 = NET $+0.2016
+        Scout (APPROVE 0.90): momentum USDC → HSK: net $+0.2016 (+100.8 bps) after all costs; expected move +2.00% is a model estimate
+        Bear  (APPROVE 0.55): Public mempool: MEV/sandwich exposure (buffer charged, not eliminated); Directional: price can gap through the 15.0% stop; a stop is an execution atte
+        committee APPROVE → Risk Guardian APPROVE → OPEN
+        why: Approved (APPROVE): Scout APPROVE (0.90), Bear APPROVE (0.55) → APPROVE. Position open; stop-loss 15.0% monitored.
+     portfolio: equity $99.8244 · today $-0.1756 · open 1 · switch RUNNING
+
+  ── tick  5 · OK         · TREND           │ trend continues; momentum fires again: Guardian must block stacking a 2nd HSK position
+     scan: TREND: scanned 7 candidates; 4 positive on raw prices; 1 eligible after all costs; 1 sent to committee
+     T-00004 momentum USDC → HSK
+        raw +247.5 bps ($+0.4950) − impact $0.0164 − fees $0.1226 − gas $0.0400 − other $0.0200 = NET $+0.2961
+        Scout (APPROVE 0.90): momentum USDC → HSK: net $+0.2961 (+148.0 bps) after all costs; expected move +2.48% is a model estimate
+        Bear  (APPROVE 0.55): Public mempool: MEV/sandwich exposure (buffer charged, not eliminated); Directional: price can gap through the 15.0% stop; a stop is an execution atte
+        committee APPROVE → Risk Guardian REJECT → REJECTED
+        why: Risk Guardian veto: one_position_per_asset: already holding an open HSK position (no stacking)
+     guardian mark P-T-00003: loss -1.03%
+     portfolio: equity $100.2062 · today $+0.2062 · open 1 · switch RUNNING
+
+  ── tick  6 · OK         · RANGE           │ HSK pulls back
+     scan: RANGE: scanned 6 candidates; 3 positive on raw prices; 0 eligible after all costs; 0 sent to committee
+     guardian mark P-T-00003: loss 1.83%
+     portfolio: equity $99.6334 · today $-0.3666 · open 1 · switch RUNNING
+
+  ── tick  7 · OK         · HIGH_VOL        │ HSK drops: position loss > 10%: Guardian WARN expected
+     scan: HIGH_VOL: scanned 6 candidates; 3 positive on raw prices; 0 eligible after all costs; 0 sent to committee
+     guardian mark P-T-00003: loss 10.41%
+     GUARDIAN WARN: loss 10.41% >= warn 10.0%: monitoring closely
+     portfolio: equity $97.9150 · today $-2.0850 · open 1 · switch RUNNING
+
+  ── tick  8 · OK         · HIGH_VOL        │ HSK drops further: loss > 15% stop: Emergency Guardian exit expected
+     scan: HIGH_VOL: scanned 6 candidates; 3 positive on raw prices; 0 eligible after all costs; 0 sent to committee
+     guardian mark P-T-00003: loss 16.14%
+     GUARDIAN STOP_TRIGGERED: loss 16.14% >= stop 15.0%: attempting full exit to USDC (an execution attempt, not a guaranteed price)
+     GUARDIAN EXIT_CONFIRMED: sold 38.330867 HSK for 16.8093 USDC (gas $0.0200); receipt + balance verified: receipt success; balances moved by receipt amounts
+     GUARDIAN CLOSED: realized P&L $-3.2307 (-16.14%)
+     portfolio: equity $96.7693 · today $-3.2307 · open 0 · switch RUNNING
+
+  ── tick  9 · OK         · HIGH_VOL        │ genuine triangular edge appears, but the daily-loss limit is hit: Guardian VETO expected
+     scan: HIGH_VOL: scanned 6 candidates; 3 positive on raw prices; 2 eligible after all costs; 2 sent to committee
+     T-00005 triangular USDC → HSK → WETH → USDC
+        raw +200.0 bps ($+0.4000) − impact $0.0376 − fees $0.1320 − gas $0.0600 − other $0.0100 = NET $+0.1604
+        Scout (APPROVE 0.90): triangular USDC → HSK → WETH → USDC: net $+0.1604 (+80.2 bps) after all costs; settles atomically
+        Bear  (APPROVE 0.55): Thinnest pool only $40,000: easy to move, sandwich-able; Public mempool: MEV/sandwich exposure (buffer charged, not eliminated)
+        committee APPROVE → Risk Guardian REJECT → REJECTED
+        why: Risk Guardian veto: regime_size: regime size multiplier 0.5; daily_loss_limit: P&L today $-3.23
+     T-00006 triangular USDC → HSK → WETH → USDC
+        raw +200.0 bps ($+0.4000) − impact $0.0254 − fees $0.1827 − gas $0.0600 − other $0.0100 = NET $+0.1220
+        Scout (APPROVE 0.81): triangular USDC → HSK → WETH → USDC: net $+0.1220 (+61.0 bps) after all costs; settles atomically
+        Bear  (APPROVE 0.55): Fees + gas consume 61% of the raw edge; Public mempool: MEV/sandwich exposure (buffer charged, not eliminated)
+        committee APPROVE → Risk Guardian REJECT → REJECTED
+        why: Risk Guardian veto: regime_size: regime size multiplier 0.5; daily_loss_limit: P&L today $-3.23
+     portfolio: equity $96.7693 · today $-3.2307 · open 0 · switch RUNNING
+
+  ── tick 10 · UNRELIABLE · UNRELIABLE_DATA │ RPC outage: data UNRELIABLE: no new entries
+     scan: UNRELIABLE_DATA: scanned 0 candidates; 0 positive on raw prices; 0 eligible after all costs; 0 sent to committee
+     data unreliable → regime pauses new entries; exits would still run
+     portfolio: equity $96.7693 · today $-3.2307 · open 0 · switch RUNNING
+
+  ── tick 11 · OK         · HIGH_VOL        │ data recovers; quiet market
+     scan: HIGH_VOL: scanned 6 candidates; 3 positive on raw prices; 0 eligible after all costs; 0 sent to committee
+     portfolio: equity $96.7693 · today $-3.2307 · open 0 · switch RUNNING
+
+════════════════════════════════════════════════════════════════════════════════════════════
+  4 · THE REJECTION, FROM ITS PASSPORT
+════════════════════════════════════════════════════════════════════════════════════════════
+  T-00001: Committee REJECT: Calculator: not eligible after costs → REJECT (facts override agents). Calculator: net $-0.1163 below minimum $0.05; net -58.1 bps below minimum 10.0 bps; positive on raw prices, negative after costs
+  cost reasons: net $-0.1163 below minimum $0.05; net -58.1 bps below minimum 10.0 bps; positive on raw prices, negative after costs
+  counterfactual: executing would have made $-0.1163 (atomic: calculator net at decision snapshot)
+
+════════════════════════════════════════════════════════════════════════════════════════════
+  7 · PROOF: THE CLOSED TRADE'S PASSPORT
+════════════════════════════════════════════════════════════════════════════════════════════
+  T-00003 [CLOSED] momentum_long@1.0.0 · regime TREND
+  decision: Approved (APPROVE): Scout APPROVE (0.90), Bear APPROVE (0.55) → APPROVE. Position open; stop-loss 15.0% monitored. Closed by Emergency Guardian (stop_loss 16.14%): realized $-3.2307. A stop-loss is an execution attempt, not a guaranteed price.
+    entry CONFIRMED in 20.000000 → out 38.330867 gas $0.0200 verified=True tx paper-0x0375391b00fae309b0a92185683f5267b776386b
+    exit  CONFIRMED in 38.330867 → out 16.809332 gas $0.0200 verified=True tx paper-0x00f16ab51ec1b88517f9cce55a2fb514ff27a89d
+  outcome: realized $-3.2307 (-16.14%), exit stop_loss 16.14%, worst mark 16.14%
+  note: a stop-loss is an execution attempt at the next available price, not a guaranteed price
+  sha256 149132560fea136900de3b264547d0480202f431fcf973ce92090d55955c9f5b · event chain 5 events · VERIFIED=True
+
+════════════════════════════════════════════════════════════════════════════════════════════
+  SCORECARD  (computed from stored data: losses and rejections included)
+════════════════════════════════════════════════════════════════════════════════════════════
+  net P&L after costs $-3.2307 · max drawdown 3.43% · win rate 0% (0W/1L)
+  candidates 6 · taken 1 · rejected 5 · expired 0 · failed executions 0
+  avg slippage 0.0 bps (paper fills at the fresh pre-trade quote, so real-chain slippage is not modelled) · gas $0.0400 · fees $0.1220
+  counterfactuals: losses avoided $3.8182 · profit missed $0.2824
+  Paper-mode results on a synthetic replay unless stated otherwise. Past or simulated performance does not predict future results; nothing here guarantees profit.
+
+════════════════════════════════════════════════════════════════════════════════════════════
+  STORY CHECK
+════════════════════════════════════════════════════════════════════════════════════════════
+  ✓ raw-attractive trade rejected after costs  (T-00001)
+  ✓ approved trade opened in paper mode  (T-00003)
+  ✓ Emergency Guardian exited after the drop  (T-00003)
+  ✓ Guardian vetoed a committee APPROVE (daily-loss limit)  (T-00006)
+  ✓ unreliable data paused new entries
+  Most trading bots tell you what they bought. Stavlos tells you why it didn't.
