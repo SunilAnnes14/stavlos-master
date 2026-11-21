@@ -1,5 +1,7 @@
 # Cross-Chain Stablecoin Yield Optimizer — System Architecture & Specification
 
+> **v2 status (hackathon/ai-trading):** this document describes the v1 yield optimizer, and §1–§6 are kept as the v1 record. v2 adds a trading stack (DEX adapters, scanners, committee, deterministic Risk Guardian, Emergency Guardian, paper/live execution, Trade Passports). **v2 is not "zero execution":** it contains a gated, paper-by-default execution path. See §7 below.
+
 ## 1. Executive Summary & Design Philosophy
 The **Cross-Chain Stablecoin Yield Optimizer** is an institutional-grade, simulation-only analytics platform designed to evaluate, rank, and simulate yield strategies across decentralized finance (DeFi) protocols and blockchain networks. It tracks lending APYs for major stablecoins (USDC, USDT, DAI, USDS, USDe) across protocols such as Aave, Compound, Morpho, and Spark.
 

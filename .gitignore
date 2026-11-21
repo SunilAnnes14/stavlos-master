@@ -15,3 +15,17 @@ ENV/
 
 # Data & logs (uncomment if you wish to exclude local DB)
 # data/*.db
+
+# v2: secrets & local trading state
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+keystore/
+secrets/
+data/trading.db*
+data/*.db-wal
+data/*.db-shm
+frontend/node_modules/
+frontend/.next/
