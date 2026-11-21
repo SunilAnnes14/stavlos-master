@@ -19,3 +19,15 @@ Every non-obvious call made during the build, with its reason. "Advisor" means t
 | D-013 | 2 | Momentum is long-only spot, expected move = 0.5 × lookback return, capped at 5%, labelled a model estimate. | No shorting on spot DEX; honest about directional risk. |
 | D-014 | 2 | Fixed trade size from settings (no optimal-size search). | Time; the Guardian can REDUCE. Listed as a limitation. |
 | D-015 | 2 | Advisor unavailable at checkpoint 2; self-review recorded. | No credentials. |
+| D-016 | 3 | Advisor unavailable at checkpoint 3; adversarial self-review recorded (`docs/advisor/phase3-*`). | No credentials. |
+| D-017 | 3 | Risk-appetite presets: **balanced = demo defaults** (20 USDC max position, 3% daily loss, 3 concurrent, 50 bps slippage). Conservative and aggressive bracket it. Hard limits: position 1–100 USDC, 1–60 trades/hour, stop-loss 5–20%. | Brief's demo defaults; hard limits are enforced in the Pydantic model so no caller can bypass them. |
+| D-018 | 3 | Warn is fixed at 10% (capped at the stop level); escalation is fixed at 20% (or the stop level if higher). | Matches the brief; keeps the knobs to the ones the track asks for. |
+| D-019 | 3 | `mode` cannot change via `SettingsStore.update`; only the live-arming gate can set it. | The copilot or an LLM must never be able to flip to live. |
+| D-020 | 3 | Kill switch has three states: PAUSED blocks new entries but **exits continue**; HALTED blocks everything. | A pause must never strand open risk. HALTED is for a malfunctioning executor. |
+| D-021 | 3 | Guardian REDUCE: reducible checks (max position, balance, daily-loss budget, live cap, regime size, committee REDUCE) propose a smaller size, rounded **down**. Costs are recomputed and **all** checks re-run, max 3 iterations, minimum trade $1. | Brief: "REDUCE means recalculate size and re-run all checks". Rounding down guarantees the size fits the limit. |
+| D-022 | 3 | Committee REDUCE caps size at 50%. The Guardian never upgrades a committee REJECT/WAIT. | Committee can only make things safer; the Guardian has final veto. |
+| D-023 | 3 | Directional entries reserve daily-loss budget: size × stop-loss% must fit the remaining budget. | Stops the last trade of the day from blowing through the daily limit at stop-out. |
+| D-024 | 3 | Exits use a wider emergency slippage (4× max slippage, capped at 300 bps). | A too-tight min-out in a crash means repeated reverts and a stuck position. Documented tradeoff. |
+| D-025 | 3 | Duplicate exits are prevented by a **SQLite partial unique index** (one PENDING/SUBMITTED exit per position) plus write-ahead persistence before broadcast. A missing receipt is reconciled by balance, never blindly resubmitted. | Idempotency enforced by the store, not by code discipline. |
+| D-026 | 3 | Paper gas is deducted from paper USDC after the swap's balance deltas are verified. | Keeps fill verification exact and P&L honest about gas. |
+| D-027 | 3 | v1 `AlertTriggerType` enum extended with guardian triggers (backward compatible); guardian alerts reuse v1 `AlertEvent` and dispatchers. | Reuse rule. |

@@ -19,6 +19,13 @@ class AlertTriggerType(str, Enum):
     APY_SPIKE = "APY_SPIKE"
     SCORE_DROP = "SCORE_DROP"
     SCORE_SURGE = "SCORE_SURGE"
+    # v2 trading guardian triggers
+    LOSS_WARNING = "LOSS_WARNING"
+    STOP_LOSS = "STOP_LOSS"
+    GUARDIAN_ESCALATION = "GUARDIAN_ESCALATION"
+    EXIT_FAILED = "EXIT_FAILED"
+    TRADING_PAUSED = "TRADING_PAUSED"
+    MARK_UNAVAILABLE = "MARK_UNAVAILABLE"
 
 
 class AlertRuleConfig(BaseModel):
