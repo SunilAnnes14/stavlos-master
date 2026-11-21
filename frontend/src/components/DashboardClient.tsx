@@ -244,13 +244,14 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v
               <div className="flex items-center gap-2 mb-1">
                 <AlertTriangle className="w-5 h-5 text-black stroke-[3]" />
                 <h4 className="text-sm font-display font-black text-black uppercase">
-                  STRUCTURAL NON-EXECUTION CONSTRAINT & HUMAN CONSENT
+                  EXECUTION BOUNDARIES (V1 LENDING VS V2 TRADING)
                 </h4>
               </div>
               <p className="text-xs text-black font-mono font-bold leading-relaxed max-w-3xl">
-                By architectural design, this codebase contains no private keys and no signer.
-                The AI agent computes the optimal route and prepares unsigned transactions; funds move
-                ONLY when you sign each step in your own wallet. The backend verifies every signed hash on chain.
+                V1 lending &amp; rotation: the backend prepares unsigned transactions; funds move ONLY when you sign
+                each step in your own wallet, and every signed hash is verified on chain. V2 trading agent: runs in
+                PAPER mode by default (simulated fills, no keys). A separate live path with a server-side signer exists
+                but stays disarmed unless an operator configures and arms it; LLM agents can never reach the signer.
               </p>
             </div>
           </div>
@@ -302,7 +303,7 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v
                 </div>
                 <div className="divide-y-2 divide-black text-xs font-mono">
                   {[
-                    { title: "Human Authorization Required", desc: "Zero autonomous fund movement without explicit user confirmation. Eliminates protocol custody hazard." },
+                    { title: "Authorization Model", desc: "V1 lending moves funds only with your signature. V2 trading is autonomous in PAPER mode; live execution is gated, capped and disarmed by default." },
                     { title: "Constant Slippage Assumption", desc: "Assumes fixed 0.05% bridge fee without modeling dynamic pool dilution or AMM price impact." },
                     { title: "Daily Snapshot Resolution", desc: "Captures multi-month trends; sub-minute flash loan events require sub-second mempool listeners." },
                   ].map((item) => (

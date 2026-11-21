@@ -3,7 +3,7 @@ import "./globals.css";
 import { Web3Provider } from "@/providers/Web3Provider";
 
 export const metadata: Metadata = {
-  title: "Stavlos | Quantitative Risk-Scoring Dashboard",
+  title: "Stavlos AI | Risk-First Trading Agent & Yield Intelligence",
   description: "Bespoke quantitative risk-adjusted yield intelligence for cross-chain stablecoin lending. Glass clarity grounded in risk confidence.",
 };
 
@@ -18,13 +18,13 @@ export default function RootLayout({
         {/* Top Advisory Banner — Neo-Brutalist High-Contrast Caution Stripe */}
         <div className="w-full bg-[#FFE600] border-b-2 border-black px-4 py-2 flex items-center justify-center text-xs font-mono font-bold text-black uppercase tracking-wider">
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="bg-black text-[#FFE600] px-1.5 py-0.5">READ-ONLY ADVISORY</span>
+            <span className="bg-black text-[#FFE600] px-1.5 py-0.5">PAPER MODE BY DEFAULT</span>
             <span>·</span>
-            <span>NON-CUSTODIAL</span>
+            <span>V1 LENDING: YOU SIGN EVERY STEP</span>
             <span>·</span>
-            <span>ZERO PRIVATE KEY ACCESS</span>
+            <span>V2 TRADING: LIVE EXECUTION GATED &amp; CAPPED</span>
             <span>·</span>
-            <span>AUTONOMOUS AGENT REQUIRES USER APPROVAL</span>
+            <span>LLMS HOLD NO KEYS · RISK GUARDIAN HAS FINAL VETO</span>
           </div>
         </div>
 

@@ -54,6 +54,10 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Right side controls: Chain selector, health, wallet actions */}
         <div className="flex flex-wrap items-center gap-2.5">
+          <a href="/trading" className="neo-btn bg-black text-[#FFE600] border-2 border-black shadow-[3px_3px_0px_#FFE600] font-bold">
+            <Terminal className="w-4 h-4 stroke-[2.5]" />
+            <span>AI TRADING AGENT (V2) →</span>
+          </a>
           {/* Home Chain Segmented Control (Solid blocky buttons) */}
           <div className="segmented-control" id="home-chain-selector">
             {CHAINS.map((chain) => (
