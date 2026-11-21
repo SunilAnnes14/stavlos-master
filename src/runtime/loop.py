@@ -26,7 +26,9 @@ from src.execution.paper import PaperExecutor
 from src.guardian.emergency import EmergencyGuardian, GuardianEvent
 from src.guardian.exit_machine import ExitManager
 from src.passport.models import ExecutionEvidence, Outcome, TradePassport
+from src.passport.counterfactual import CounterfactualTracker
 from src.passport.store import PassportStore
+from src.portfolio.scorecard import Scorecard, compute_scorecard
 from src.portfolio.models import Position
 from src.portfolio.service import PortfolioService, PortfolioView
 from src.portfolio.store import PortfolioStore
@@ -98,7 +100,10 @@ class TradingLoop:
         self.emergency = EmergencyGuardian(self.portfolio_store, self.exits, adapter, self.kill, self.settings, clock,
                                            alert=self._alert)
         self.portfolio = PortfolioService(self.portfolio_store, self._balances, self._value, self.executor.mode, base)
-        self.counterfactuals = None  # set by src.passport.counterfactual.attach()
+        self.counterfactuals = CounterfactualTracker(self.passports, clock, gas_usd_per_hop=gas)
+
+    def scorecard(self) -> Scorecard:
+        return compute_scorecard(self.db, self.passports, self.counterfactuals.summary())
 
     # ── helpers ──
     def settings(self) -> TradingSettings:
@@ -185,6 +190,10 @@ class TradingLoop:
             decisions.append(self._decide(opp, snap, report.regime, view))
         self.history.append(snap)
         view = self.portfolio.view(self.clock.now())
+        with self.db.get_connection() as conn:
+            conn.execute("INSERT OR REPLACE INTO equity_curve(at, equity_usdc) VALUES(?,?)",
+                         (self.clock.now().isoformat(), view.equity_usdc))
+            conn.commit()
         return TickReport(tick=self.tick_count, at=self.clock.now().isoformat(), snapshot_id=snap.snapshot_id,
                           data_quality=snap.quality.value, data_issues=snap.issues[:10], regime=report.regime,
                           engine_summary=report.summary, decisions=decisions, guardian_events=gevents, portfolio=view,
@@ -243,7 +252,7 @@ class TradingLoop:
         slip = (fresh.amount_out - res.amount_out) / fresh.amount_out * 10_000 if res.status == "CONFIRMED" and fresh.amount_out else None
         ev = ExecutionEvidence(side="entry" if opp.directional else "atomic", at=now, mode=self.executor.mode,
                                status=res.status, tx_hash=res.tx_hash, amount_in=res.amount_in, amount_out=res.amount_out,
-                               gas_usd=res.gas_usd, verified=res.verified,
+                               gas_usd=res.gas_usd, verified=res.verified, slippage_bps=slip,
                                notes=res.verification + ([res.error] if res.error else []) +
                                ([f"fill slippage vs fresh quote {slip:.2f} bps"] if slip is not None else []))
         if res.status != "CONFIRMED":

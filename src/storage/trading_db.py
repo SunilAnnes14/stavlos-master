@@ -88,6 +88,11 @@ CREATE TABLE IF NOT EXISTS passport_events (
     UNIQUE(trade_id, seq)
 );
 
+CREATE TABLE IF NOT EXISTS equity_curve (
+    at TEXT PRIMARY KEY,
+    equity_usdc REAL NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS copilot_pending (
     action_id TEXT PRIMARY KEY,
     created_at TEXT NOT NULL,

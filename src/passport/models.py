@@ -26,6 +26,7 @@ class ExecutionEvidence(BaseModel):
     amount_out: float = 0.0
     gas_usd: float = 0.0
     verified: bool = False
+    slippage_bps: float | None = None   # actual fill vs the fresh pre-trade quote
     notes: list[str] = Field(default_factory=list)
 
 
