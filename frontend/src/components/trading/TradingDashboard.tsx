@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Activity, FastForward, Octagon, Pause, Play, RotateCcw, ShieldAlert, SkipForward } from "lucide-react";
-import { api } from "@/lib/tradingApi";
+import { api, IS_STATIC_DEMO } from "@/lib/tradingApi";
 import { PassportRow, PortfolioView, Scorecard, TickReport, TradingStatus } from "@/types/trading";
 import { CommandCenter } from "./CommandCenter";
 import { PassportsView } from "./PassportsView";
@@ -43,7 +43,9 @@ export const TradingDashboard: React.FC = () => {
       if (last) setTick(last);
       setError(null);
     } catch (e: any) {
-      setError(`Backend unreachable (${e.message}). Start it with: python -m uvicorn src.api.main:app --port 8000`);
+      setError(IS_STATIC_DEMO
+        ? `Could not load the recorded demo (${e.message}).`
+        : `Backend unreachable (${e.message}). Start it with: python -m uvicorn src.api.main:app --port 8000`);
     }
   }, []);
 
@@ -83,7 +85,11 @@ export const TradingDashboard: React.FC = () => {
   };
 
   const control = async (action: "pause" | "halt" | "resume") => {
-    await api.post(`/trading/control/${action}`, { reason: `dashboard ${action}` });
+    try {
+      await api.post(`/trading/control/${action}`, { reason: `dashboard ${action}` });
+    } catch (e: any) {
+      setError(e.message);
+    }
     refresh();
   };
 
@@ -132,23 +138,34 @@ export const TradingDashboard: React.FC = () => {
             SWITCH: {sw}
           </span>
           {sw === "RUNNING" ? (
-            <button onClick={() => control("pause")} className="neo-btn neo-btn-yellow border-2 border-black text-xs font-bold">
+            <button onClick={() => control("pause")} disabled={IS_STATIC_DEMO} title={IS_STATIC_DEMO ? "Disabled in the static demo" : undefined}
+              className="neo-btn neo-btn-yellow border-2 border-black text-xs font-bold disabled:opacity-40">
               <Pause className="w-4 h-4" /> PAUSE
             </button>
           ) : (
-            <button onClick={() => control("resume")} className="neo-btn bg-[#00E575] border-2 border-black text-xs font-bold">
+            <button onClick={() => control("resume")} disabled={IS_STATIC_DEMO}
+              className="neo-btn bg-[#00E575] border-2 border-black text-xs font-bold disabled:opacity-40">
               <Play className="w-4 h-4" /> RESUME
             </button>
           )}
           <button
             onClick={() => control("halt")}
-            className="neo-btn bg-[#FF4949] text-white border-2 border-black text-xs font-bold"
-            title="HALT stops everything including exits. Use PAUSE to stop new entries only."
+            disabled={IS_STATIC_DEMO}
+            className="neo-btn bg-[#FF4949] text-white border-2 border-black text-xs font-bold disabled:opacity-40"
+            title={IS_STATIC_DEMO ? "Disabled in the static demo" : "HALT stops everything including exits. Use PAUSE to stop new entries only."}
           >
             <Octagon className="w-4 h-4" /> KILL (HALT)
           </button>
         </div>
       </header>
+
+      {IS_STATIC_DEMO && (
+        <div className="border-2 border-black bg-black text-[#FFE600] p-3 font-mono text-xs font-bold">
+          STATIC DEMO: a recording of the real system running a paper-mode replay on synthetic pools. No backend, no keys,
+          nothing executes. Step through it with NEXT TICK. Controls and copilot confirmations are disabled; the copilot
+          answers recorded questions only. Run it locally for the live version.
+        </div>
+      )}
 
       {/* Truthful mode banner */}
       <div className={`border-2 border-black p-3 font-mono text-xs font-bold ${isPaper ? "bg-[#FFE600]" : "bg-[#FF4949] text-white"}`}>

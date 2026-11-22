@@ -8,6 +8,8 @@ const backendUrl =
 const nextConfig = {
   reactStrictMode: true,
   async rewrites() {
+    // Static demo (Vercel): no backend to proxy to.
+    if (process.env.NEXT_PUBLIC_STATIC_DEMO === "1") return [];
     return [
       {
         source: "/api/v1/:path*",

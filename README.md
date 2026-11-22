@@ -24,7 +24,10 @@ pip install -r requirements.txt && python -m src.cli.demo --replay
 ```
 The demo configures the four knobs, scans, and debates. It **rejects** a trade that is +60 bps on raw prices but −$0.12 after costs, opens a paper position, survives a price drop through the stop-loss with a verified exit, shows Guardian vetoes of committee approvals, and prints the Passport hash verification and the scorecard. It exits non-zero if any story beat fails. Walkthrough: [docs/demo_guide.md](docs/demo_guide.md).
 
-## Dashboard
+## Hosted static demo (Vercel)
+The public deployment is a **recording** of the real system: `scripts/export_static_demo.py` runs the API in-process on the paper-mode replay and saves every response after each tick to `frontend/public/demo/`. Built with `NEXT_PUBLIC_STATIC_DEMO=1`, the dashboard steps through those recordings with **no backend**. Controls and confirmations are disabled, and the copilot answers recorded questions only. Regenerate the recordings after changing trading logic: `python scripts/export_static_demo.py`.
+
+## Dashboard (live, local)
 ```bash
 python -m uvicorn src.api.main:app --port 8000          # backend (paper + replay by default)
 cd frontend && npm install && npm run dev                # http://localhost:3000/trading

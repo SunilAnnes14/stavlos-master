@@ -1,0 +1,33 @@
+{
+ "total_ticks": 11,
+ "generated_at": "2026-11-22T15:38:02+00:00",
+ "questions": [
+  "show positions",
+  "what's my pnl?",
+  "scorecard",
+  "what are the opportunities?",
+  "show settings",
+  "where should idle usdc go?",
+  "why was T-00001 rejected?",
+  "set stop loss to 10%"
+ ],
+ "all_questions": [
+  "show positions",
+  "what's my pnl?",
+  "scorecard",
+  "what are the opportunities?",
+  "show settings",
+  "where should idle usdc go?",
+  "set stop loss to 10%",
+  "set position size to 15",
+  "set stop loss to 50",
+  "pause trading",
+  "why was T-00002 rejected?",
+  "why was T-00001 rejected?",
+  "explain T-00003",
+  "why was T-00004 rejected?",
+  "why was T-00006 rejected?",
+  "why was T-00005 rejected?"
+ ],
+ "note": "Recorded paper-mode replay of synthetic pools. Not real HSKSwap data. Nothing executes."
+}

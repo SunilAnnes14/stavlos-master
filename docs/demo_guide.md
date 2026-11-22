@@ -40,6 +40,9 @@ Open http://localhost:3000/trading:
 6. **Kill switch**: PAUSE stops new entries (exits keep running); KILL (HALT) stops everything.
 7. **RESET** restarts the replay (paper only). The v1 yield dashboard is still at http://localhost:3000/.
 
+## 2b. Hosted static demo
+The Vercel deployment replays a recording of this exact run (no backend, nothing executes). NEXT TICK / RUN ALL / RESET work; pause, halt and copilot confirmations are disabled; the copilot answers the recorded questions shown as chips. For the interactive version, run it locally as above.
+
 ## 3. What judges may probe (and honest answers)
 - *Real HSKSwap?* No. The demo is synthetic. `HskSwapAdapter` exists, but every chain value is a placeholder you must fill from official docs; it refuses to run until then.
 - *Real LLMs?* The demo uses deterministic stubs (printed as "stub mode"). With `ANTHROPIC_API_KEY` set, `--live-llm` and the API use `AGENT_MODEL` (default `claude-sonnet-5-5`). LLM code paths are tested with fake clients, not against the live API.

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { Bot, Send } from "lucide-react";
-import { api } from "@/lib/tradingApi";
+import { api, IS_STATIC_DEMO, staticManifest } from "@/lib/tradingApi";
 import { CopilotReply, PendingAction } from "@/types/trading";
 
 interface Msg {
@@ -28,11 +28,13 @@ export const CopilotPanel: React.FC<{ onChanged: () => void }> = ({ onChanged })
   const [pending, setPending] = useState<PendingAction[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [suggestions, setSuggestions] = useState<string[]>(SUGGESTIONS);
   const end = useRef<HTMLDivElement>(null);
 
   const loadPending = () => api.get<PendingAction[]>("/copilot/pending").then(setPending).catch(() => {});
   useEffect(() => {
     loadPending();
+    if (IS_STATIC_DEMO) staticManifest().then((m) => setSuggestions(m.questions)).catch(() => {});
   }, []);
   useEffect(() => end.current?.scrollIntoView({ behavior: "smooth" }), [msgs]);
 
@@ -67,7 +69,7 @@ export const CopilotPanel: React.FC<{ onChanged: () => void }> = ({ onChanged })
   return (
     <aside className="border-2 border-black bg-white shadow-[4px_4px_0px_#000] flex flex-col h-[760px] xl:sticky xl:top-4">
       <div className="bg-black text-white font-mono text-xs font-black px-3 py-2 flex items-center gap-2">
-        <Bot className="w-4 h-4" /> COPILOT · cannot trade or sign · changes need your confirmation
+        <Bot className="w-4 h-4" /> COPILOT · cannot trade or sign · {IS_STATIC_DEMO ? "static demo: recorded answers" : "changes need your confirmation"}
       </div>
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
         {msgs.map((m, i) => (
@@ -94,7 +96,7 @@ export const CopilotPanel: React.FC<{ onChanged: () => void }> = ({ onChanged })
         </div>
       )}
       <div className="border-t-2 border-black p-2 flex flex-wrap gap-1">
-        {SUGGESTIONS.map((s) => (
+        {suggestions.map((s) => (
           <button key={s} onClick={() => send(s)} disabled={busy}
             className="font-mono text-[10px] border border-black px-1.5 py-0.5 hover:bg-[#FFE600] disabled:opacity-40">{s}</button>
         ))}
